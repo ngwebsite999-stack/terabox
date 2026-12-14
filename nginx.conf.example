@@ -1,0 +1,23 @@
+# /etc/nginx/sites-available/tb  (yourdomain.com আর /var/www/tb বদলে নিন)
+server {
+  listen 80;
+  server_name yourdomain.com;
+  root /var/www/tb;
+  index index.php;
+  gzip off;
+
+  location = /store.php { deny all; }
+  location ^~ /sess/ { deny all; }
+  location ~* ^/uploads/.*\.(php|phtml|phar)$ { deny all; }
+  location ~ /\.(?!well-known) { deny all; }
+  location / { try_files $uri $uri/ =404; }
+
+  location ~ \.php$ {
+    include snippets/fastcgi-php.conf;
+    fastcgi_pass unix:/run/php/php8.3-fpm.sock;   # আপনার PHP ভার্সন অনুযায়ী (php8.2-fpm.sock ইত্যাদি)
+    fastcgi_buffering off;                        # ভিডিও সঙ্গে সঙ্গে ভিউয়ারের কাছে যাবে
+    fastcgi_read_timeout 7200s;
+    fastcgi_send_timeout 7200s;
+    fastcgi_param PHP_VALUE "max_execution_time=0\noutput_buffering=0\nzlib.output_compression=0";
+  }
+}
